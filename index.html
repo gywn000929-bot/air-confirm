@@ -52,6 +52,17 @@
   .drop b{color:var(--ink)}
   .drop:hover,.drop.over{border-color:var(--air);background:var(--air-soft)}
   .step.nam .drop:hover,.step.nam .drop.over{border-color:var(--nam);background:var(--nam-soft)}
+  .split{margin-bottom:18px;border-top:3px solid var(--air)}
+  .split .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+  @media(max-width:960px){.split .grid{grid-template-columns:1fr}}
+  .split .opts{display:flex;flex-direction:column;gap:10px}
+  .split label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+  .split label input{border:1px solid var(--line);border-radius:7px;padding:6px 9px;font:inherit;color:var(--ink);background:#fff}
+  .split .rule{margin:0;padding:10px 12px;background:var(--air-soft);border-radius:8px;font-size:13px;line-height:1.6}
+  .split .res{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .split .res div{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+  .split .res b{font-size:22px;margin-right:4px}
+  .split .res small{display:block;color:var(--mute)}
   textarea{width:100%;min-height:74px;margin-top:8px;font:12px/1.45 Consolas,'D2Coding',monospace;border:1px solid var(--line);border-radius:8px;padding:8px 10px;resize:vertical;background:#fff}
   .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .state{margin-top:8px;font-size:13px;min-height:20px}
@@ -156,6 +167,30 @@
   </nav>
 </header>
 <main>
+
+<section class="panel step split" data-kind="split">
+  <h2>업데이트된 에어 리스트 나누기</h2>
+  <p class="sub">업데이트된 리스트 하나를 넣으면 품목마다 화요일 에어와 금요일 에어로 갈라 두 탭에 넣습니다. 이미 적은 컨펌은 그대로 둡니다.</p>
+  <div class="grid">
+    <div>
+      <div class="drop" data-drop>엑셀 파일을 끌어다 놓거나 <b>눌러서 고르기</b></div>
+      <input type="file" accept=".xlsx,.xls" hidden data-file>
+      <textarea data-paste placeholder="또는 업데이트된 표를 머리글(FAC, Item cd, Maker …)째로 복사해서 여기에 붙여넣기"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button class="btn pri" data-add>화요일 / 금요일로 나누어 넣기</button>
+        <select data-sheet hidden></select><button class="btn" data-sheet-go hidden>이 시트 넣기</button>
+        <button class="btn" id="btnSplitUndo" hidden>방금 나눈 것 되돌리기</button>
+      </div>
+    </div>
+    <div class="opts">
+      <p class="rule">화요일 에어: NEED ETD가 <b>URGENT</b>이거나 <b>기준 수요일까지</b>인 품목, 그리고 아래 Maker 품목은 날짜와 상관없이 모두.<br>금요일 에어: 나머지 품목.</p>
+      <label>기준 수요일<input type="date" id="splitWed"></label>
+      <label>날짜와 상관없이 화요일로 보낼 Maker (쉼표로 구분)<input type="text" id="splitMakers"></label>
+    </div>
+  </div>
+  <div class="state" data-state></div>
+  <div class="res" id="splitRes" hidden></div>
+</section>
 
 <div class="steps">
   <section class="panel step" data-kind="all">
@@ -314,7 +349,7 @@ function load(){rows=[];seq=1;view='todo';$('#greetA').value=G0.a;$('#greetB').v
 function setMode(m){mode=m;try{localStorage.setItem('airConfirm.mode',m)}catch(e){}
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
   document.querySelector('[data-sub-all]').textContent=SUB_ALL[m];
-  document.querySelectorAll('.step').forEach(s=>{s.querySelector('[data-paste]').value='';setState(s,'');hideSheet(s)});
+  document.querySelectorAll('.step:not(.split)').forEach(s=>{s.querySelector('[data-paste]').value='';setState(s,'');hideSheet(s)});
   $('#prev').value='';$('#msgCmp').textContent='';$('#removed').textContent='';load();render()}
 
 /* ---------- 도움 함수 ---------- */
@@ -385,6 +420,7 @@ const keyOf=r=>(r.fac+'|'+r.item).toUpperCase();
 /* ---------- 넣기 (1 전체 리스트 / 2 남효주 컨펌) ---------- */
 function setState(step,t,cls){const el=step.querySelector('[data-state]');el.textContent=t;el.className='state'+(cls?' '+cls:'')}
 function addLines(step,lines,label){
+  if(step.dataset.kind==='split')return splitLines(step,lines,label);
   const kind=step.dataset.kind, got=parse(lines);
   if(!got.length){setState(step,'읽은 품목이 없습니다. 머리글(FAC, Item cd, Maker …)까지 같이 넣어 주세요.','bad');return false}
   let add=0,upd=0;
@@ -403,6 +439,50 @@ function addLines(step,lines,label){
   if(kind==='conf'&&view==='nam')view='todo';
   render();return true;
 }
+/* ---------- 업데이트 나누기: 화요일 에어 / 금요일 에어 ----------
+   화요일 = NEED ETD가 URGENT이거나 기준 수요일까지 + 정해진 Maker(날짜 상관없이), 금요일 = 나머지 */
+const MK0='HAENGSUNG, KYOCERA, YAZAKI, KUM, AMPHENOL, KET, HIROSE';
+const mkNorm=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9가-힣 ]/g,' ').replace(/\s+/g,' ').trim().replace(/^YAXAKI\b/,'YAZAKI');
+const wedMakers=()=>$('#splitMakers').value.split(/[,\n]/).map(mkNorm).filter(Boolean);
+const isWedMaker=(m,list)=>{m=mkNorm(m);return !!m&&list.some(k=>m===k||m.split(' ')[0]===k)};
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function defaultWed(){const d=new Date();d.setHours(0,0,0,0);const w=d.getDay();d.setDate(d.getDate()+(w<=3?3-w:10-w));return d}   // 일~수: 이번 주 수요일, 목~토: 다음 주 수요일
+function wedLimit(){const m=$('#splitWed').value.match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?Date.UTC(+m[1],m[2]-1,+m[3]):null}
+function whyWed(n,lim,mk){if(n.needEtd==='URGENT')return 'urgent';if(isDate(n.needEtd)&&dateVal(n.needEtd)<=lim)return 'date';if(isWedMaker(n.maker,mk))return 'maker';return ''}
+let splitUndo=null;
+function splitLines(step,lines,label){
+  const got=parse(lines);
+  if(!got.length){setState(step,'읽은 품목이 없습니다. 머리글(FAC, Item cd, Maker …)까지 같이 넣어 주세요.','bad');return false}
+  const lim=wedLimit();if(lim===null){setState(step,'기준 수요일을 골라 주세요.','bad');$('#splitWed').focus();return false}
+  const mk=wedMakers();save();
+  const raw={wed:localStorage.getItem(KEYS.wed),fri:localStorage.getItem(KEYS.fri)};
+  const st={};for(const t of ['wed','fri']){let d={};try{d=JSON.parse(raw[t]||'null')||{}}catch(e){}d.rows=d.rows||[];d.seq=d.seq||1;st[t]=d}
+  const c={wed:{n:0,add:0,urgent:0,date:0,maker:0},fri:{n:0,add:0},moved:0};
+  got.forEach(n=>{
+    const why=whyWed(n,lim,mk);let t=why?'wed':'fri';const o=t==='wed'?'fri':'wed';
+    const oi=st[o].rows.findIndex(r=>keyOf(r)===keyOf(n));
+    if(oi>=0){if(needsConfirm(st[o].rows[oi])){st[o].rows.splice(oi,1);c.moved++}else t=o}   // 다른 탭에 컨펌 안 된 채로 있으면 옮기고, 이미 컨펌했으면 그 탭에 둔다
+    if(t==='wed'&&why)c.wed[why]++;
+    const ex=st[t].rows.find(r=>keyOf(r)===keyOf(n));c[t].n++;
+    if(ex){if(ex.conf===undefined)ex.conf=hasVal(ex);FIELDS.forEach(f=>{if(n[f]&&!(ex.conf&&['stock','confirm'].includes(f)))ex[f]=n[f]})}
+    else{st[t].rows.push({id:st[t].seq++,...n,auto:{},conf:false});c[t].add++}
+  });
+  try{for(const t of ['wed','fri'])localStorage.setItem(KEYS[t],JSON.stringify(st[t]))}catch(e){setState(step,'저장하지 못했습니다: '+(e.message||e),'bad');return false}
+  splitUndo=raw;$('#btnSplitUndo').hidden=false;
+  load();render();
+  const L=x=>new Date(lim).getUTCMonth()+1+'/'+new Date(lim).getUTCDate();
+  setState(step,`${label?label+': ':''}${got.length}건을 나누었습니다 (기준 수요일 ${L()}).${c.moved?` 다른 탭에서 옮긴 품목 ${c.moved}건.`:''}`,'ok');
+  const res=$('#splitRes');res.hidden=false;
+  res.innerHTML=`<div><b>${c.wed.n}</b>건 화요일 에어<small>URGENT ${c.wed.urgent}, 수요일까지 ${c.wed.date}, 정해진 Maker ${c.wed.maker}${c.wed.n-c.wed.urgent-c.wed.date-c.wed.maker?`, 이미 컨펌해 둔 품목 ${c.wed.n-c.wed.urgent-c.wed.date-c.wed.maker}`:''} / 새 품목 ${c.wed.add}건</small></div>`+
+    `<div><b>${c.fri.n}</b>건 금요일 에어<small>새 품목 ${c.fri.add}건</small></div>`;
+  return true;
+}
+$('#btnSplitUndo').onclick=()=>{if(!splitUndo)return;for(const t of ['wed','fri']){if(splitUndo[t]==null)localStorage.removeItem(KEYS[t]);else localStorage.setItem(KEYS[t],splitUndo[t])}
+  splitUndo=null;$('#btnSplitUndo').hidden=true;$('#splitRes').hidden=true;setState(document.querySelector('.split'),'나누기 전으로 되돌렸습니다.');load();render()};
+$('#splitWed').value=ymd(defaultWed());
+$('#splitMakers').value=(()=>{try{return localStorage.getItem('airConfirm.wedMakers')||MK0}catch(e){return MK0}})();
+$('#splitMakers').addEventListener('change',()=>{try{localStorage.setItem('airConfirm.wedMakers',$('#splitMakers').value)}catch(e){}});
+
 let fileWb=null,fileName='';
 const cellStr=v=>{if(v==null)return '';if(v instanceof Date){if(isNaN(v))return '';const d=new Date(v.getTime()+3600000);return dmy(d.getDate(),d.getMonth(),d.getFullYear())}return String(v).trim()};
 const sheetLines=sn=>XLSX.utils.sheet_to_json(fileWb.Sheets[sn],{header:1,defval:null,raw:true}).map(r=>(r||[]).map(cellStr));
@@ -413,7 +493,7 @@ async function openFile(step,f){
   const cands=fileWb.SheetNames.filter(isListSheet);hideSheet(step);
   if(!cands.length){setState(step,`${f.name}: FAC, Item cd, Maker, Purchase request 머리글이 있는 표를 찾지 못했습니다.`,'bad');return}
   if(cands.length===1){addLines(step,sheetLines(cands[0]),`${f.name} [${cands[0]}]`);return}
-  const want=step.dataset.kind==='conf'?/./:(mode==='wed'?/반장/:/^air\s*$/i), pick=cands.find(sn=>want.test(sn))||cands[0];   // 화요일은 "반장님" 시트, 금요일은 AIR 시트를 먼저 고른다
+  const want=step.dataset.kind==='conf'?/./:step.dataset.kind==='split'?/air/i:(mode==='wed'?/반장/:/^air\s*$/i), pick=cands.find(sn=>want.test(sn))||cands[0];   // 화요일은 "반장님" 시트, 금요일은 AIR 시트를 먼저 고른다
   const sel=step.querySelector('[data-sheet]');
   sel.innerHTML=cands.map(sn=>`<option ${sn===pick?'selected':''}>${esc(sn)}</option>`).join('');
   sel.hidden=step.querySelector('[data-sheet-go]').hidden=false;
