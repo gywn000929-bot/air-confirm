@@ -149,7 +149,11 @@
   table.g tr.done td:first-child{border-left-color:var(--ok)}
   table.g tr.f5 td input[data-k=fac]{color:#005f99;font-weight:700}
   table.g td.who{font-size:13px;color:var(--mute);white-space:nowrap;padding:0 6px}
-  table.g tr.nam td.who{color:var(--nam);font-weight:600}
+  table.g td.who.is-nam{color:var(--nam);font-weight:600}
+  table.g tr.wait td{background:var(--nam-soft)}
+  table.g tr.wait td:first-child{border-left-color:var(--nam)}
+  table.g td.who button{border:1px dashed transparent;background:none;color:inherit;font:inherit;padding:2px 4px;border-radius:5px;cursor:pointer}
+  table.g td.who button:hover{border-color:var(--line)}
   table.g td.act{white-space:nowrap}
   table.g td.act button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 8px;font-size:13px;cursor:pointer}
   table.g td.act button:hover{border-color:var(--air);color:var(--air)}
@@ -222,7 +226,8 @@
     <div class="big" id="bigLeft">0<small>건 남음</small></div>
     <span style="flex:1"></span>
     <div class="views" role="group" aria-label="보기">
-      <button data-view="todo">남은 품목만<em id="vTodo">0</em></button>
+      <button data-view="todo">계장님 할 것<em id="vTodo">0</em></button>
+      <button data-view="wait">남효주 컨펌 기다림<em id="vWait">0</em></button>
       <button data-view="all">전체 보기<em id="vAll">0</em></button>
     </div>
   </div>
@@ -233,7 +238,7 @@
     <span class="n">남효주 컨펌 <b id="lgN">0</b></span>
     <span class="all" style="margin-left:auto">전체 <b id="lgAll">0</b>건</span>
   </div>
-  <p class="how"><b>Maker를 누르면</b> 그 업체 품목이 모두 골라집니다. 그다음 아래 버튼을 누르면 CONFIRM이 들어갑니다. 칸을 눌러 직접 고쳐도 됩니다.</p>
+  <p class="how">담당은 Maker를 보고 남효주 업체와 계장님 업체로 자동으로 나뉩니다(담당 칸을 누르면 바뀝니다). <b>Maker를 누르면</b> 그 업체 품목이 모두 골라지고, 아래 버튼을 누르면 CONFIRM이 들어갑니다.</p>
   <div class="chips" id="chips" aria-label="Maker로 고르기"></div>
   <div class="quick" id="quick">
     <span class="lbl">고른 <b id="selN">0</b>개에</span>
@@ -312,6 +317,11 @@ Please see confirmation for F5.</textarea></details>
       <label class="fld">날짜와 상관없이 화요일로 보낼 Maker (쉼표로 구분)<input type="text" id="splitMakers"></label>
     </div>
     <div>
+      <h3>남효주 담당 Maker</h3>
+      <p class="sub">여기 있는 Maker는 남효주 담당, 나머지는 계장님 담당으로 나뉩니다. 메일 작성기의 남효주 업체(김해반도, 대아산업, 대일CST, 번영하이테크, 성우실업, 연호엠에스, 위성단자, 진영반도, 태양기전, 필룩스)의 Maker입니다.</p>
+      <label class="fld">남효주 담당 Maker (쉼표로 구분)<input type="text" id="namMakers"></label>
+    </div>
+    <div>
       <h3>표 고치기</h3>
       <div class="row">
         <button class="btn" id="btnAddRow">행 추가</button>
@@ -352,7 +362,7 @@ const G0={a:$('#greetA').value,b:$('#greetB').value};
 const OLD_GREET=/^Dear all,\s*\n\s*\nPlease check below air shipment confirm list \(F(1, F2|5)\)\.\s*$/;   // 예전 기본 인사말은 새 기본으로 바꿈
 function save(){try{localStorage.setItem(KEYS[mode],JSON.stringify({rows,seq,ga:$('#greetA').value,gb:$('#greetB').value,view}))}catch(e){}}
 function load(){rows=[];seq=1;view='todo';$('#greetA').value=G0.a;$('#greetB').value=G0.b;
-  try{const d=JSON.parse(localStorage.getItem(KEYS[mode])||'null');if(d){rows=d.rows||[];seq=d.seq||1;if(d.view)view=d.view==='todo'?'todo':'all';
+  try{const d=JSON.parse(localStorage.getItem(KEYS[mode])||'null');if(d){rows=d.rows||[];seq=d.seq||1;if(d.view)view=['todo','wait','all'].includes(d.view)?d.view:'all';
     if(d.ga&&!OLD_GREET.test(d.ga))$('#greetA').value=d.ga;if(d.gb&&!OLD_GREET.test(d.gb))$('#greetB').value=d.gb}}catch(e){}}
 function setMode(m){mode=m;try{localStorage.setItem('airConfirm.mode',m)}catch(e){}
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
@@ -385,7 +395,8 @@ function normConfirm(v){
    r.conf: 남효주 컨펌으로 들어온 행이거나, 표에서 STOCK·CONFIRM을 적은 행이면 true. (표시가 없는 예전 행은 STOCK·CONFIRM 값으로 판단) */
 const hasVal=r=>!!(String(r.confirm||'').trim()||String(r.stock||'').trim());
 function needsConfirm(r){return r.conf===undefined?!hasVal(r):!r.conf}
-const isNam=r=>r.owner==='nam';
+let NAMK=[];   // 남효주 담당 Maker (정규화)
+const isNam=r=>r.who?r.who==='nam':(r.owner==='nam'||isWedMaker(r.maker,NAMK));   // 담당: 직접 바꾼 값 > 남효주 컨펌으로 들어옴 > Maker
 /* 재고가 모자란데 CONFIRM이 빈 행 (메일 복사 전 확인용) */
 function shortNoConfirm(r){const q=num(r.req),s=num(r.stock)||0;return q!==null && s<q && !String(r.confirm||'').trim()}
 
@@ -488,6 +499,10 @@ $('#chooseCancel').onclick=()=>{pending=null;$('#choose').hidden=true;setState(S
 $('#btnUndo').onclick=()=>{if(!undoRaw)return;for(const t of ['wed','fri']){if(undoRaw[t]==null)localStorage.removeItem(KEYS[t]);else localStorage.setItem(KEYS[t],undoRaw[t])}
   undoRaw=null;$('#doneRow').hidden=true;setState(STEP,'넣기 전으로 되돌렸습니다.');load();render()};
 $('#splitWed').value=ymd(defaultWed());
+const NAM0='AMP, TE, DAE-A INDUSTRIAL, DAEIL CST, BUNYOUNG, SUNG WOO, YEONHO, CAIS ELECTRONICS, JIN, WESUNG, JEONO, MOLEX, DAEMYUNG, DUCKSUNG, TAEYOUNG, TAEYANG, DONG-A, DONG-A BESTECH, BAEG SAN, KDK, UNICAM, FEELUX';
+$('#namMakers').value=(()=>{try{return localStorage.getItem('airConfirm.namMakers')||NAM0}catch(e){return NAM0}})();
+NAMK=$('#namMakers').value.split(/[,\n]/).map(mkNorm).filter(Boolean);
+$('#namMakers').addEventListener('change',()=>{NAMK=$('#namMakers').value.split(/[,\n]/).map(mkNorm).filter(Boolean);try{localStorage.setItem('airConfirm.namMakers',$('#namMakers').value)}catch(e){}render()});
 $('#splitMakers').value=(()=>{try{return localStorage.getItem('airConfirm.wedMakers')||MK0}catch(e){return MK0}})();
 $('#splitMakers').addEventListener('change',()=>{try{localStorage.setItem('airConfirm.wedMakers',$('#splitMakers').value)}catch(e){}});
 
@@ -529,9 +544,9 @@ function hookPaste(el,after){
 hookPaste($('#prev'));
 
 /* ---------- 표 ---------- */
-const inView=r=>view==='all'||(view==='todo'&&needsConfirm(r))||(view==='nam'&&isNam(r))||(view==='kim'&&!isNam(r));
+const inView=r=>view==='all'||(view==='todo'&&needsConfirm(r)&&!isNam(r))||(view==='wait'&&needsConfirm(r)&&isNam(r));
 const hasOut=()=>rows.some(r=>String(r.out||'').trim());
-const rowClass=r=>(needsConfirm(r)?'need':isNam(r)?'nam':'done')+(r.fac==='F5'?' f5':'');
+const rowClass=r=>(needsConfirm(r)?(isNam(r)?'need wait':'need'):isNam(r)?'nam':'done')+(r.fac==='F5'?' f5':'');
 function render(){
   const tb=$('#tb'),showOut=hasOut();tb.innerHTML='';
   $('#thOut').hidden=!showOut;
@@ -542,14 +557,14 @@ function render(){
     const tr=document.createElement('tr');tr.className=rowClass(r);
     const cell=f=>`<td><input type="text" data-k="${f}" value="${esc(r[f])}" class="${['req','out','stock'].includes(f)?'num':''}" style="${f==='part'?'min-width:230px':f==='fac'?'width:44px':f==='item'?'min-width:108px':f==='maker'?'min-width:104px':''}" aria-label="${f}"></td>`;
     tr.innerHTML=`<td><input type="checkbox" ${r.sel?'checked':''} data-k="sel" aria-label="고르기"></td>`+
-      `<td class="who">${isNam(r)?'남효주':'계장님'}</td>`+
+      `<td class="who${isNam(r)?' is-nam':''}"><button data-who title="눌러서 담당 바꾸기">${isNam(r)?'남효주':'계장님'}</button></td>`+
       FIELDS.filter(f=>f!=='out'||showOut).map(cell).join('')+
       `<td class="act"><button data-stock title="STOCK에 수량을 그대로 적습니다">재고</button><button class="x" data-del title="이 행 삭제" aria-label="삭제">✕</button></td>`;
     tr.dataset.id=r.id;tb.appendChild(tr);
   });
   $('#empty').hidden=!!shown;
   $('#empty').textContent=!rows.length?'위 1에 리스트를 넣으면 여기에 품목이 나옵니다.'
-    :view==='todo'?'남은 품목이 없습니다. 아래 메일 본문을 복사해서 보내면 됩니다.':'이 보기에 해당하는 품목이 없습니다.';
+    :view==='todo'?(rows.some(r=>needsConfirm(r)&&isNam(r))?'계장님이 컨펌할 품목은 끝났습니다. 남효주 컨펌을 기다리는 품목이 남아 있습니다.':'남은 품목이 없습니다. 아래 메일 본문을 복사해서 보내면 됩니다.'):view==='wait'?'남효주 컨펌을 기다리는 품목이 없습니다.':'이 보기에 해당하는 품목이 없습니다.';
   stats();renderOut();save();
 }
 function chips(){
@@ -559,11 +574,12 @@ function chips(){
 function stats(){
   chips();
   const all=rows.length,left=rows.filter(needsConfirm).length,n=rows.filter(r=>isNam(r)&&!needsConfirm(r)).length,k=all-left-n;
-  $('#bigLeft').innerHTML=`${left}<small>건 남음</small>`;
+  const kimLeft=rows.filter(r=>needsConfirm(r)&&!isNam(r)).length,namLeft=left-kimLeft;
+  $('#bigLeft').innerHTML=`${kimLeft}<small>건 계장님 할 것${namLeft?`, 남효주 컨펌 기다림 ${namLeft}건`:''}</small>`;
   const pc=x=>all?(x/all*100)+'%':'0';
   const [bn,bk,bt]=$('#bar').children;bn.style.width=pc(n);bk.style.width=pc(k);bt.style.width=pc(left);
   $('#lgN').textContent=n;$('#lgK').textContent=k;$('#lgT').textContent=left;$('#lgAll').textContent=all;
-  $('#vTodo').textContent=left;$('#vAll').textContent=all;
+  $('#vTodo').textContent=kimLeft;$('#vWait').textContent=namLeft;$('#vAll').textContent=all;
   for(const t of ['wed','fri']){let l;if(t===mode)l=left;else{try{l=((JSON.parse(localStorage.getItem(KEYS[t])||'null')||{}).rows||[]).filter(needsConfirm).length}catch(e){l=0}}
     document.querySelector(`[data-left=${t}]`).textContent=l?`남은 ${l}건`:'남은 품목 없음'}
   document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===view));
@@ -592,6 +608,7 @@ $('#tb').addEventListener('keydown',e=>{
 });
 $('#tb').addEventListener('click',e=>{
   const tr=e.target.closest('tr');if(!tr)return;const r=rows.find(x=>x.id==tr.dataset.id);if(!r)return;
+  if(e.target.hasAttribute('data-who')){r.who=isNam(r)?'kim':'nam';render();toast(`${r.maker} ${r.item}: 담당을 ${isNam(r)?'남효주':'계장님'}(으)로 바꿨습니다`);return}
   if(e.target.hasAttribute('data-del')){rows=rows.filter(x=>x!==r);render();return}
   if(e.target.hasAttribute('data-stock')){r.stock=r.req;touch(r);render();toast(`${r.part}: STOCK ${r.req}`)}
 });
