@@ -162,6 +162,12 @@
   .empty{padding:36px 12px;text-align:center;color:var(--mute)}
 
   /* 보내는 메일 (항공우편 띠 = 밖으로 나가는 것) */
+  .xlbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#e6f4ec;border:2px solid #0f6e42;border-radius:10px;padding:14px 18px;margin:0 0 18px}
+  .xlico{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:8px;background:#0f6e42;color:#fff;font-weight:800;font-size:13px;letter-spacing:.5px}
+  .xltxt{display:flex;flex-direction:column;margin-right:auto}
+  .xltxt b{font-size:17px;color:#0b4f30}.xltxt span{font-size:13px;color:#3c4659}
+  .btn.xl{background:#0f6e42;border-color:#0f6e42;color:#fff}.btn.xl:hover{background:#0b5634}
+  .btn.xl2{background:#fff;border-color:#0f6e42;color:#0f6e42}.btn.xl2:hover{background:#d4ecdf}
   .mails{display:grid;grid-template-columns:1fr 1fr;gap:18px}
   @media(max-width:1100px){.mails{grid-template-columns:1fr}}
   .mail{background:var(--sheet);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
@@ -264,7 +270,13 @@
 
 <!-- 3 메일 -->
 <section class="flow">
-  <h2 class="sec"><span class="no">3</span>메일 복사해서 보내기</h2>
+  <h2 class="sec"><span class="no">3</span>메일 복사해서 보내기 · 엑셀로 받기</h2>
+  <div class="xlbar">
+    <span class="xlico" aria-hidden="true">XLS</span>
+    <div class="xltxt"><b>엑셀 파일로 받기</b><span>시트 2개(F1,2 / F5)로 저장됩니다</span></div>
+    <button class="btn xl big-btn" id="btnXlsx">전체 엑셀로 받기</button>
+    <button class="btn xl2 big-btn" id="btnXlsxNeed">남은 품목만 엑셀로 받기</button>
+  </div>
   <div class="mails">
     <section class="mail">
       <div class="stripe" aria-hidden="true"></div>
@@ -299,13 +311,11 @@ Please see confirmation for F5.</textarea></details>
 
 <!-- 가끔 쓰는 기능은 접어 둔다 -->
 <details class="more">
-  <summary>더 많은 기능 (엑셀로 받기, 나누는 기준, 이전 리스트 비교, 행 추가·삭제)</summary>
+  <summary>더 많은 기능 (엑셀용 복사, 나누는 기준, 이전 리스트 비교, 행 추가·삭제)</summary>
   <div class="more-grid">
     <div>
-      <h3>엑셀로 받기</h3>
+      <h3>엑셀용으로 복사</h3>
       <div class="row">
-        <button class="btn" id="btnXlsx">엑셀로 받기 (시트 F1,2 / F5)</button>
-        <button class="btn" id="btnXlsxNeed">남은 품목만 엑셀로 받기</button>
         <button class="btn" data-tsv="A">F1+F2 표를 엑셀용으로 복사</button>
         <button class="btn" data-tsv="B">F5 표를 엑셀용으로 복사</button>
       </div>
