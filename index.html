@@ -18,6 +18,7 @@
     --display:'Pretendard Variable',Pretendard,var(--sans);   /* 큰 제목·숫자만 */
   }
   *{box-sizing:border-box}
+  [hidden]{display:none!important}
   html{-webkit-text-size-adjust:100%}
   body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 var(--sans);font-variant-numeric:tabular-nums}
   ::placeholder{color:#677085;opacity:1}
@@ -49,25 +50,12 @@
   .hint{color:var(--mute);font-size:13.5px}
 
   /* 1·2단계: 넣는 칸 */
-  .steps{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-  @media(max-width:960px){.steps{grid-template-columns:1fr}}
   .step h2 .no{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-size:14px;font-weight:700}
   .step.nam h2 .no{background:var(--nam)}
   .drop{border:1.5px dashed #9aa5b8;border-radius:8px;padding:15px;text-align:center;cursor:pointer;color:var(--mute);background:#f6f8fb}
   .drop b{color:var(--ink)}
   .drop:hover,.drop.over{border-color:var(--air);background:var(--air-soft)}
   .step.nam .drop:hover,.step.nam .drop.over{border-color:var(--nam);background:var(--nam-soft)}
-  .split{margin-bottom:18px;border-top:3px solid var(--air)}
-  .split .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
-  @media(max-width:960px){.split .grid{grid-template-columns:1fr}}
-  .split .opts{display:flex;flex-direction:column;gap:10px}
-  .split label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;color:var(--ink)}
-  .split label input{border:1px solid var(--line);border-radius:7px;padding:7px 10px;font:inherit;font-weight:400;color:var(--ink);background:#fff}
-  .split .rule{margin:0;padding:11px 14px;background:var(--air-soft);border-left:4px solid var(--air);border-radius:4px 8px 8px 4px;font-size:14px;line-height:1.65}
-  .split .res{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-  .split .res div{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
-  .split .res b{font:800 26px/1 var(--display);margin-right:4px}
-  .split .res small{display:block;margin-top:4px;color:var(--mute);font-size:13.5px}
   textarea{width:100%;min-height:78px;margin-top:8px;font:13.5px/1.5 var(--sans);border:1px solid var(--line);border-radius:8px;padding:9px 11px;resize:vertical;background:#fff}
   .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .state{margin-top:8px;font-size:14px;font-weight:600;min-height:21px}
@@ -95,8 +83,39 @@
   .legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:1px}
   .legend .n::before{background:var(--nam)} .legend .k::before{background:var(--ok)} .legend .t::before{background:var(--todo)}
   .legend .all::before{display:none}
-  .big{font:800 40px/1 var(--display);letter-spacing:-0.02em}
+  .big{font:800 34px/1 var(--display);letter-spacing:-0.02em;color:#a35f00}
   .big small{font:600 15px var(--sans);color:var(--mute);margin-left:5px}
+
+  /* 1 넣기: 고르기 */
+  .flow h2 .no,.sec .no{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--air);color:#fff;font-size:15px;font-weight:700}
+  .sec{margin:6px 0 10px;font-size:18px;display:flex;align-items:center;gap:10px}
+  .choose{margin-top:10px;padding:14px;border:2px solid var(--air);border-radius:10px;background:var(--air-soft)}
+  .choose .q{margin:0 0 10px;font-size:15px}
+  .picks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  @media(max-width:960px){.picks{grid-template-columns:1fr 1fr}}
+  .pick{border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:12px 14px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:3px}
+  .pick b{font-size:15px}
+  .pick small{font-size:13px;color:var(--mute)}
+  .pick:hover{border-color:var(--air)}
+  .pick.rec{border-color:var(--air);box-shadow:inset 0 0 0 1px var(--air)}
+  .pick.rec b::after{content:" (추천)";color:var(--air)}
+  .pick.pnam.rec,.pick.pnam:hover{border-color:var(--nam)}
+  .pick.pnam.rec{box-shadow:inset 0 0 0 1px var(--nam)}
+  .pick.pnam.rec b::after{color:var(--nam)}
+  button.plain{border:0;background:none;color:var(--mute);margin-top:8px;padding:4px 2px;text-decoration:underline}
+  .done{margin-top:10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-weight:600;color:var(--ok)}
+  .confhead{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:10px}
+  .confhead h2{margin:0;font-size:18px;display:flex;align-items:center;gap:10px}
+  .how{margin:12px 0 0;font-size:14px;color:var(--mute)}
+  .how b{color:var(--ink)}
+  .big-btn{padding:10px 20px!important;font-size:15px!important}
+  details.greet{margin-top:10px}
+  details.greet summary{cursor:pointer;color:var(--mute);font-size:13.5px}
+  .more-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 28px;margin-top:12px}
+  @media(max-width:960px){.more-grid{grid-template-columns:1fr}}
+  .more-grid h3{margin:0 0 8px;font-size:15px}
+  .fld{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;margin-top:8px}
+  .fld input{border:1px solid var(--line);border-radius:7px;padding:7px 10px;font:inherit;font-weight:400;background:#fff}
 
   /* 컨펌 표 */
   .views{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
@@ -162,120 +181,69 @@
   <div class="head">
     <div>
       <h1>에어 컨펌</h1>
-      <p>남효주 컨펌과 계장님 컨펌을 한 표로 합쳐, 태국에 보낼 F1+F2 메일과 F5 메일을 만듭니다.</p>
+      <p>리스트를 넣고, 컨펌하고, 메일을 복사하면 끝입니다.</p>
     </div>
     <a class="link" href="https://gywn000929-bot.github.io/shipment_mailer-/?who=kim">메일 작성기 열기</a>
   </div>
   <nav class="tabs" aria-label="컨펌 종류">
-    <button data-mode="wed"><b>화요일 에어</b><small>월요일 반장님 리스트 기준</small></button>
-    <button data-mode="fri"><b>금요일 에어</b><small>수요일 REMAIN 리스트 기준</small></button>
+    <button data-mode="wed"><b>화요일 에어</b><small data-left="wed"></small></button>
+    <button data-mode="fri"><b>금요일 에어</b><small data-left="fri"></small></button>
   </nav>
 </header>
 <main>
-
-<section class="panel step split" data-kind="split">
-  <h2>업데이트된 에어 리스트 나누기</h2>
-  <p class="sub">업데이트된 리스트 하나를 넣으면 품목마다 화요일 에어와 금요일 에어로 갈라 두 탭에 넣습니다. 이미 적은 컨펌은 그대로 둡니다.</p>
-  <div class="grid">
-    <div>
-      <div class="drop" data-drop>엑셀 파일을 끌어다 놓거나 <b>눌러서 고르기</b></div>
-      <input type="file" accept=".xlsx,.xls" hidden data-file>
-      <textarea data-paste placeholder="또는 업데이트된 표를 머리글(FAC, Item cd, Maker …)째로 복사해서 여기에 붙여넣기"></textarea>
-      <div class="row" style="margin-top:8px">
-        <button class="btn pri" data-add>화요일 / 금요일로 나누어 넣기</button>
-        <select data-sheet hidden></select><button class="btn" data-sheet-go hidden>이 시트 넣기</button>
-        <button class="btn" id="btnSplitUndo" hidden>방금 나눈 것 되돌리기</button>
+<!-- 1 리스트 넣기: 칸 하나에 무엇이든 넣고, 어디에 넣을지 고른다 -->
+<section class="panel flow">
+  <h2><span class="no">1</span>리스트 넣기</h2>
+  <p class="sub">반장님 리스트, REMAIN 리스트, 업데이트된 리스트, 남효주 컨펌 표 무엇이든 여기에 넣으세요.</p>
+  <div class="step" data-kind="in">
+    <div class="drop" data-drop>엑셀 파일을 끌어다 놓거나 <b>눌러서 고르기</b></div>
+    <input type="file" accept=".xlsx,.xls" hidden data-file>
+    <textarea data-paste placeholder="또는 표를 머리글(FAC, Item cd, Maker …)째로 복사해서 여기에 붙여넣기 (Ctrl+V)"></textarea>
+    <div class="row" data-sheetrow hidden style="margin-top:8px"><select data-sheet aria-label="시트 고르기"></select><button class="btn" data-sheet-go>이 시트 읽기</button></div>
+    <div class="state" data-state></div>
+    <div class="choose" id="choose" hidden>
+      <p class="q" id="chooseQ"></p>
+      <div class="picks">
+        <button class="pick" data-to="split"><b>화요일 / 금요일로 자동으로 나누기</b><small>업데이트된 리스트일 때</small></button>
+        <button class="pick" data-to="wed"><b>모두 화요일 에어로</b><small>월요일 반장님 리스트일 때</small></button>
+        <button class="pick" data-to="fri"><b>모두 금요일 에어로</b><small>수요일 REMAIN 리스트일 때</small></button>
+        <button class="pick pnam" data-to="nam"><b>남효주 컨펌으로</b><small>남효주가 보낸 컨펌 표일 때</small></button>
       </div>
+      <button class="btn plain" id="chooseCancel">넣지 않기</button>
     </div>
-    <div class="opts">
-      <p class="rule">화요일 에어: NEED ETD가 <b>URGENT</b>이거나 <b>기준 수요일까지</b>인 품목, 그리고 아래 Maker 품목은 날짜와 상관없이 모두.<br>금요일 에어: 나머지 품목.</p>
-      <label>기준 수요일<input type="date" id="splitWed"></label>
-      <label>날짜와 상관없이 화요일로 보낼 Maker (쉼표로 구분)<input type="text" id="splitMakers"></label>
-    </div>
-  </div>
-  <div class="state" data-state></div>
-  <div class="res" id="splitRes" hidden></div>
-</section>
-
-<div class="steps">
-  <section class="panel step" data-kind="all">
-    <h2><span class="no">1</span>전체 리스트</h2>
-    <p class="sub" data-sub-all></p>
-    <div class="drop" data-drop>엑셀 파일을 끌어다 놓거나 <b>눌러서 고르기</b></div>
-    <input type="file" accept=".xlsx,.xls" hidden data-file>
-    <textarea data-paste placeholder="또는 표를 머리글(FAC, Item cd, Maker …)째로 복사해서 여기에 붙여넣기"></textarea>
-    <div class="row" style="margin-top:8px">
-      <button class="btn pri" data-add>전체 리스트로 넣기</button>
-      <select data-sheet hidden></select><button class="btn" data-sheet-go hidden>이 시트 넣기</button>
-    </div>
-    <div class="state" data-state></div>
-  </section>
-  <section class="panel step nam" data-kind="conf">
-    <h2><span class="no">2</span>남효주 컨펌</h2>
-    <p class="sub">남효주가 보낸 컨펌 표(STOCK, CONFIRM이 적힌 표)를 넣으면 그 품목은 컨펌된 것으로 표시됩니다.</p>
-    <div class="drop" data-drop>엑셀 파일을 끌어다 놓거나 <b>눌러서 고르기</b></div>
-    <input type="file" accept=".xlsx,.xls" hidden data-file>
-    <textarea data-paste placeholder="또는 남효주 메일의 표를 머리글째로 복사해서 여기에 붙여넣기"></textarea>
-    <div class="row" style="margin-top:8px">
-      <button class="btn nam" data-add>남효주 컨펌으로 넣기</button>
-      <select data-sheet hidden></select><button class="btn" data-sheet-go hidden>이 시트 넣기</button>
-    </div>
-    <div class="state" data-state></div>
-  </section>
-</div>
-
-<details class="more">
-  <summary>이전에 보낸 리스트와 비교하기 (새 품목은 ADD, 수량이 바뀐 품목은 CHANGE Q'TY로 자동 표시)</summary>
-  <textarea id="prev" placeholder="이전에 태국으로 보낸 리스트를 붙여넣으면 REMARK에 ADD / CHANGE Q'TY 를 빨간 글씨로 적습니다"></textarea>
-  <div class="row" style="margin-top:8px">
-    <button class="btn pri" id="btnCompare">비교해서 REMARK 적기</button>
-    <button class="btn" id="btnClearRemark">자동 REMARK 지우기</button>
-  </div>
-  <div class="state" id="msgCmp"></div>
-  <div class="state bad" id="removed"></div>
-</details>
-
-<section class="panel progress" aria-live="polite">
-  <div class="big" id="bigLeft">0<small>건 남음</small></div>
-  <div>
-    <div class="bar" id="bar"><i class="n"></i><i class="k"></i><i class="t"></i></div>
-    <div class="legend" style="margin-top:8px">
-      <span class="n">남효주 컨펌 <b id="lgN">0</b></span>
-      <span class="k">계장님 컨펌 <b id="lgK">0</b></span>
-      <span class="t">아직 컨펌 안 됨 <b id="lgT">0</b></span>
-      <span class="all" style="margin-left:auto">전체 <b id="lgAll">0</b>건</span>
-    </div>
+    <div class="done" id="doneRow" hidden><span id="doneMsg"></span><button class="btn" id="btnUndo">되돌리기</button></div>
   </div>
 </section>
 
-<section class="panel">
-  <h2>컨펌 입력</h2>
-  <p class="sub">주황색 행이 아직 컨펌 안 된 품목입니다. 왼쪽 띠가 <span style="color:var(--nam);font-weight:600">보라</span>면 남효주 컨펌, <span style="color:var(--ok);font-weight:600">초록</span>이면 계장님이 컨펌한 품목입니다. 칸을 눌러 바로 고치고, Enter를 누르면 아래 행으로 내려갑니다.</p>
-  <div class="row">
-    <div class="views" role="group" aria-label="보기">
-      <button data-view="todo">남은 품목<em id="vTodo">0</em></button>
-      <button data-view="kim">계장님 품목<em id="vKim">0</em></button>
-      <button data-view="nam">남효주 품목<em id="vNam">0</em></button>
-      <button data-view="all">전체<em id="vAll">0</em></button>
-    </div>
+<!-- 2 컨펌하기 -->
+<section class="panel flow">
+  <div class="confhead">
+    <h2><span class="no">2</span>컨펌하기</h2>
+    <div class="big" id="bigLeft">0<small>건 남음</small></div>
     <span style="flex:1"></span>
-    <button class="btn" data-sort="maker">Maker순</button>
-    <button class="btn" data-sort="short">Short Del.순</button>
-    <button class="btn" data-sort="fac">FAC순</button>
+    <div class="views" role="group" aria-label="보기">
+      <button data-view="todo">남은 품목만<em id="vTodo">0</em></button>
+      <button data-view="all">전체 보기<em id="vAll">0</em></button>
+    </div>
   </div>
+  <div class="bar" id="bar"><i class="n"></i><i class="k"></i><i class="t"></i></div>
+  <div class="legend">
+    <span class="t">아직 컨펌 안 됨 <b id="lgT">0</b></span>
+    <span class="k">계장님 컨펌 <b id="lgK">0</b></span>
+    <span class="n">남효주 컨펌 <b id="lgN">0</b></span>
+    <span class="all" style="margin-left:auto">전체 <b id="lgAll">0</b>건</span>
+  </div>
+  <p class="how"><b>Maker를 누르면</b> 그 업체 품목이 모두 골라집니다. 그다음 아래 버튼을 누르면 CONFIRM이 들어갑니다. 칸을 눌러 직접 고쳐도 됩니다.</p>
   <div class="chips" id="chips" aria-label="Maker로 고르기"></div>
   <div class="quick" id="quick">
-    <span class="lbl">고른 행 <b id="selN">0</b>개에</span>
+    <span class="lbl">고른 <b id="selN">0</b>개에</span>
     <button class="btn" data-q="stock" title="STOCK에 수량을 그대로 적습니다 (재고로 나감)">재고 있음</button>
     <button class="btn" data-q="checking">Checking</button>
     <span class="sep"></span>
     <span id="days"></span>
     <span class="sep"></span>
-    <input type="text" id="bulkVal" placeholder="직접 입력 (예: 12/18, 45k 12/18)" aria-label="CONFIRM 직접 입력">
-    <button class="btn pri" id="btnBulk">CONFIRM에 적용</button>
-    <span style="flex:1"></span>
-    <button class="btn" id="btnAddRow">행 추가</button>
-    <button class="btn del" id="btnDelSel">고른 행 삭제</button>
+    <input type="text" id="bulkVal" placeholder="직접 입력 (예: 12/18)" aria-label="CONFIRM 직접 입력">
+    <button class="btn pri" id="btnBulk">넣기</button>
   </div>
   <div class="grid-wrap">
     <table class="g">
@@ -287,46 +255,83 @@
     </table>
     <div class="empty" id="empty"></div>
   </div>
-  <div class="row" style="margin-top:12px">
-    <button class="btn" id="btnXlsx">엑셀로 받기 (시트 F1,2 / F5)</button>
-    <button class="btn" id="btnXlsxNeed">남은 품목만 엑셀로 받기</button>
-    <span style="flex:1"></span>
-    <button class="btn del" id="btnClear">이 탭 비우기</button>
+</section>
+
+<!-- 3 메일 -->
+<section class="flow">
+  <h2 class="sec"><span class="no">3</span>메일 복사해서 보내기</h2>
+  <div class="mails">
+    <section class="mail">
+      <div class="stripe" aria-hidden="true"></div>
+      <div class="in">
+        <h2>F1 + F2 메일 <span class="to">Ms. Nit</span><span class="count" id="cntA">0건</span></h2>
+        <div class="row" style="margin-top:10px">
+          <button class="btn pri big-btn" data-copy="A">메일 본문 복사</button>
+          <span class="hint">Outlook 새 메일 본문에 Ctrl+V</span>
+        </div>
+        <details class="greet"><summary>인사말 고치기</summary><textarea id="greetA" aria-label="F1+F2 메일 인사말">Dear Ms. Nit
+
+Please see confirmation for F1+F2.</textarea></details>
+        <div class="out" id="outA"></div>
+      </div>
+    </section>
+    <section class="mail">
+      <div class="stripe" aria-hidden="true"></div>
+      <div class="in">
+        <h2>F5 메일 <span class="to">Ms. Num</span><span class="count" id="cntB">0건</span></h2>
+        <div class="row" style="margin-top:10px">
+          <button class="btn pri big-btn" data-copy="B">메일 본문 복사</button>
+          <span class="hint">Outlook 새 메일 본문에 Ctrl+V</span>
+        </div>
+        <details class="greet"><summary>인사말 고치기</summary><textarea id="greetB" aria-label="F5 메일 인사말">Dear Ms. Num
+
+Please see confirmation for F5.</textarea></details>
+        <div class="out" id="outB"></div>
+      </div>
+    </section>
   </div>
 </section>
 
-<div class="mails">
-  <section class="mail">
-    <div class="stripe" aria-hidden="true"></div>
-    <div class="in">
-      <h2>F1 + F2 메일 <span class="to">Ms. Nit</span><span class="count" id="cntA">0건</span></h2>
-      <textarea id="greetA" aria-label="F1+F2 메일 인사말">Dear Ms. Nit
-
-Please see confirmation for F1+F2.</textarea>
-      <div class="row" style="margin-top:8px">
-        <button class="btn pri" data-copy="A">메일 본문 복사</button>
-        <button class="btn" data-tsv="A">엑셀용 복사</button>
-        <span class="hint">Outlook 새 메일 본문에 Ctrl+V</span>
+<!-- 가끔 쓰는 기능은 접어 둔다 -->
+<details class="more">
+  <summary>더 많은 기능 (엑셀로 받기, 나누는 기준, 이전 리스트 비교, 행 추가·삭제)</summary>
+  <div class="more-grid">
+    <div>
+      <h3>엑셀로 받기</h3>
+      <div class="row">
+        <button class="btn" id="btnXlsx">엑셀로 받기 (시트 F1,2 / F5)</button>
+        <button class="btn" id="btnXlsxNeed">남은 품목만 엑셀로 받기</button>
+        <button class="btn" data-tsv="A">F1+F2 표를 엑셀용으로 복사</button>
+        <button class="btn" data-tsv="B">F5 표를 엑셀용으로 복사</button>
       </div>
-      <div class="out" id="outA"></div>
     </div>
-  </section>
-  <section class="mail">
-    <div class="stripe" aria-hidden="true"></div>
-    <div class="in">
-      <h2>F5 메일 <span class="to">Ms. Num</span><span class="count" id="cntB">0건</span></h2>
-      <textarea id="greetB" aria-label="F5 메일 인사말">Dear Ms. Num
-
-Please see confirmation for F5.</textarea>
-      <div class="row" style="margin-top:8px">
-        <button class="btn pri" data-copy="B">메일 본문 복사</button>
-        <button class="btn" data-tsv="B">엑셀용 복사</button>
-        <span class="hint">Outlook 새 메일 본문에 Ctrl+V</span>
+    <div>
+      <h3>자동으로 나누는 기준</h3>
+      <p class="sub">화요일: NEED ETD가 URGENT이거나 기준 수요일까지인 품목, 그리고 아래 Maker 품목(날짜 상관없이). 금요일: 나머지.</p>
+      <label class="fld">기준 수요일<input type="date" id="splitWed"></label>
+      <label class="fld">날짜와 상관없이 화요일로 보낼 Maker (쉼표로 구분)<input type="text" id="splitMakers"></label>
+    </div>
+    <div>
+      <h3>표 고치기</h3>
+      <div class="row">
+        <button class="btn" id="btnAddRow">행 추가</button>
+        <button class="btn del" id="btnDelSel">고른 행 삭제</button>
+        <button class="btn del" id="btnClear">이 탭 비우기</button>
       </div>
-      <div class="out" id="outB"></div>
     </div>
-  </section>
-</div>
+    <div>
+      <h3>이전에 보낸 리스트와 비교</h3>
+      <p class="sub">이전에 보낸 리스트를 붙여넣으면 새 품목은 ADD, 수량이 바뀐 품목은 CHANGE Q'TY로 REMARK에 적습니다.</p>
+      <textarea id="prev" placeholder="이전에 태국으로 보낸 리스트 붙여넣기"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button class="btn" id="btnCompare">비교해서 REMARK 적기</button>
+        <button class="btn" id="btnClearRemark">자동 REMARK 지우기</button>
+      </div>
+      <div class="state" id="msgCmp"></div>
+      <div class="state bad" id="removed"></div>
+    </div>
+  </div>
+</details>
 </main>
 <div class="toast" id="toast" role="status"></div>
 
@@ -336,8 +341,6 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const WD=['일','월','화','수','목','금','토'];
 const FIELDS=['fac','item','maker','part','req','out','stock','confirm','shortDel','needEtd','remark'];
 const KEYS={wed:'airConfirm.wed.v1',fri:'airConfirm.v1'};   // 화요일(반장님 리스트) / 금요일(REMAIN) 리스트를 따로 기억 (예전 키 그대로)
-const SUB_ALL={wed:'주간 리스트 엑셀의 반장님 시트(화요일 에어 품목)를 넣습니다. 계장님 품목과 남효주 품목이 모두 들어 있는 리스트입니다.',
-  fri:'수요일 REMAIN 리스트(AIR 시트, 출고수량 포함)를 넣습니다. 금요일 에어로 컨펌할 품목입니다.'};
 let mode=(()=>{try{const m=localStorage.getItem('airConfirm.mode');if(m==='wed'||m==='fri')return m}catch(e){}const d=new Date().getDay();return d>=1&&d<=3?'wed':'fri'})();
 let view='todo';
 let rows=[];   // {id,fac,item,...,owner:'nam'|undefined,conf,auto:{add,chg},sel}
@@ -349,12 +352,10 @@ const G0={a:$('#greetA').value,b:$('#greetB').value};
 const OLD_GREET=/^Dear all,\s*\n\s*\nPlease check below air shipment confirm list \(F(1, F2|5)\)\.\s*$/;   // 예전 기본 인사말은 새 기본으로 바꿈
 function save(){try{localStorage.setItem(KEYS[mode],JSON.stringify({rows,seq,ga:$('#greetA').value,gb:$('#greetB').value,view}))}catch(e){}}
 function load(){rows=[];seq=1;view='todo';$('#greetA').value=G0.a;$('#greetB').value=G0.b;
-  try{const d=JSON.parse(localStorage.getItem(KEYS[mode])||'null');if(d){rows=d.rows||[];seq=d.seq||1;if(d.view)view=d.view;
+  try{const d=JSON.parse(localStorage.getItem(KEYS[mode])||'null');if(d){rows=d.rows||[];seq=d.seq||1;if(d.view)view=d.view==='todo'?'todo':'all';
     if(d.ga&&!OLD_GREET.test(d.ga))$('#greetA').value=d.ga;if(d.gb&&!OLD_GREET.test(d.gb))$('#greetB').value=d.gb}}catch(e){}}
 function setMode(m){mode=m;try{localStorage.setItem('airConfirm.mode',m)}catch(e){}
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
-  document.querySelector('[data-sub-all]').textContent=SUB_ALL[m];
-  document.querySelectorAll('.step:not(.split)').forEach(s=>{s.querySelector('[data-paste]').value='';setState(s,'');hideSheet(s)});
   $('#prev').value='';$('#msgCmp').textContent='';$('#removed').textContent='';load();render()}
 
 /* ---------- 도움 함수 ---------- */
@@ -422,30 +423,10 @@ function parse(lines){
 }
 const keyOf=r=>(r.fac+'|'+r.item).toUpperCase();
 
-/* ---------- 넣기 (1 전체 리스트 / 2 남효주 컨펌) ---------- */
+/* ---------- 1 리스트 넣기: 칸 하나에 넣고 어디에 넣을지 고른다 ---------- */
+const STEP=document.querySelector('.step[data-kind=in]');
 function setState(step,t,cls){const el=step.querySelector('[data-state]');el.textContent=t;el.className='state'+(cls?' '+cls:'')}
-function addLines(step,lines,label){
-  if(step.dataset.kind==='split')return splitLines(step,lines,label);
-  const kind=step.dataset.kind, got=parse(lines);
-  if(!got.length){setState(step,'읽은 품목이 없습니다. 머리글(FAC, Item cd, Maker …)까지 같이 넣어 주세요.','bad');return false}
-  let add=0,upd=0;
-  got.forEach(n=>{
-    const ex=rows.find(r=>keyOf(r)===keyOf(n));
-    if(kind==='conf'){
-      if(ex){FIELDS.forEach(f=>{if(n[f])ex[f]=n[f]});ex.owner='nam';ex.conf=true;upd++}
-      else{rows.push({id:seq++,...n,auto:{},owner:'nam',conf:true});add++}
-    }else{
-      if(ex){if(ex.conf===undefined)ex.conf=hasVal(ex);FIELDS.forEach(f=>{if(n[f]&&!(ex.conf&&['stock','confirm'].includes(f)))ex[f]=n[f]});upd++}   // 이미 컨펌한 STOCK·CONFIRM은 지키고 나머지만 새 값으로
-      else{rows.push({id:seq++,...n,auto:{},conf:false});add++}
-    }
-  });
-  const left=rows.filter(needsConfirm).length;
-  setState(step,`${label?label+': ':''}새 품목 ${add}건, 이미 있던 품목 ${upd}건 갱신. 남은 품목 ${left}건`,'ok');
-  if(kind==='conf'&&view==='nam')view='todo';
-  render();return true;
-}
-/* ---------- 업데이트 나누기: 화요일 에어 / 금요일 에어 ----------
-   화요일 = NEED ETD가 URGENT이거나 기준 수요일까지 + 정해진 Maker(날짜 상관없이), 금요일 = 나머지 */
+/* 화요일 = NEED ETD가 URGENT이거나 기준 수요일까지 + 정해진 Maker(날짜 상관없이), 금요일 = 나머지 */
 const MK0='HAENGSUNG, KYOCERA, YAZAKI, KUM, AMPHENOL, KET, HIROSE';
 const mkNorm=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9가-힣 ]/g,' ').replace(/\s+/g,' ').trim().replace(/^YAXAKI\b/,'YAZAKI');
 const wedMakers=()=>$('#splitMakers').value.split(/[,\n]/).map(mkNorm).filter(Boolean);
@@ -454,36 +435,58 @@ const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${Str
 function defaultWed(){const d=new Date();d.setHours(0,0,0,0);const w=d.getDay();d.setDate(d.getDate()+(w<=3?3-w:10-w));return d}   // 일~수: 이번 주 수요일, 목~토: 다음 주 수요일
 function wedLimit(){const m=$('#splitWed').value.match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?Date.UTC(+m[1],m[2]-1,+m[3]):null}
 function whyWed(n,lim,mk){if(n.needEtd==='URGENT')return 'urgent';if(isDate(n.needEtd)&&dateVal(n.needEtd)<=lim)return 'date';if(isWedMaker(n.maker,mk))return 'maker';return ''}
-let splitUndo=null;
-function splitLines(step,lines,label){
+const TABN={wed:'화요일 에어',fri:'금요일 에어'};
+let pending=null,undoRaw=null;
+/* 읽은 표를 보여 주고 어디에 넣을지 묻는다. CONFIRM 값이 있으면 남효주 컨펌, 아니면 자동 나누기를 먼저 권한다 */
+function stage(lines,label){
   const got=parse(lines);
-  if(!got.length){setState(step,'읽은 품목이 없습니다. 머리글(FAC, Item cd, Maker …)까지 같이 넣어 주세요.','bad');return false}
-  const lim=wedLimit();if(lim===null){setState(step,'기준 수요일을 골라 주세요.','bad');$('#splitWed').focus();return false}
-  const mk=wedMakers();save();
-  const raw={wed:localStorage.getItem(KEYS.wed),fri:localStorage.getItem(KEYS.fri)};
-  const st={};for(const t of ['wed','fri']){let d={};try{d=JSON.parse(raw[t]||'null')||{}}catch(e){}d.rows=d.rows||[];d.seq=d.seq||1;st[t]=d}
-  const c={wed:{n:0,add:0,urgent:0,date:0,maker:0},fri:{n:0,add:0},moved:0};
-  got.forEach(n=>{
-    const why=whyWed(n,lim,mk);let t=why?'wed':'fri';const o=t==='wed'?'fri':'wed';
-    const oi=st[o].rows.findIndex(r=>keyOf(r)===keyOf(n));
-    if(oi>=0){if(needsConfirm(st[o].rows[oi])){st[o].rows.splice(oi,1);c.moved++}else t=o}   // 다른 탭에 컨펌 안 된 채로 있으면 옮기고, 이미 컨펌했으면 그 탭에 둔다
-    if(t==='wed'&&why)c.wed[why]++;
-    const ex=st[t].rows.find(r=>keyOf(r)===keyOf(n));c[t].n++;
-    if(ex){if(ex.conf===undefined)ex.conf=hasVal(ex);FIELDS.forEach(f=>{if(n[f]&&!(ex.conf&&['stock','confirm'].includes(f)))ex[f]=n[f]})}
-    else{st[t].rows.push({id:st[t].seq++,...n,auto:{},conf:false});c[t].add++}
-  });
-  try{for(const t of ['wed','fri'])localStorage.setItem(KEYS[t],JSON.stringify(st[t]))}catch(e){setState(step,'저장하지 못했습니다: '+(e.message||e),'bad');return false}
-  splitUndo=raw;$('#btnSplitUndo').hidden=false;
-  load();render();
-  const L=x=>new Date(lim).getUTCMonth()+1+'/'+new Date(lim).getUTCDate();
-  setState(step,`${label?label+': ':''}${got.length}건을 나누었습니다 (기준 수요일 ${L()}).${c.moved?` 다른 탭에서 옮긴 품목 ${c.moved}건.`:''}`,'ok');
-  const res=$('#splitRes');res.hidden=false;
-  res.innerHTML=`<div><b>${c.wed.n}</b>건 화요일 에어<small>URGENT ${c.wed.urgent}, 수요일까지 ${c.wed.date}, 정해진 Maker ${c.wed.maker}${c.wed.n-c.wed.urgent-c.wed.date-c.wed.maker?`, 이미 컨펌해 둔 품목 ${c.wed.n-c.wed.urgent-c.wed.date-c.wed.maker}`:''} / 새 품목 ${c.wed.add}건</small></div>`+
-    `<div><b>${c.fri.n}</b>건 금요일 에어<small>새 품목 ${c.fri.add}건</small></div>`;
+  $('#doneRow').hidden=true;
+  if(!got.length){$('#choose').hidden=true;pending=null;setState(STEP,'읽은 품목이 없습니다. 머리글(FAC, Item cd, Maker …)까지 같이 넣어 주세요.','bad');return false}
+  pending={got,label};setState(STEP,'');
+  const isConf=got.some(r=>String(r.confirm||'').trim());
+  const rec=isConf?'nam':'split';
+  $('#chooseQ').innerHTML=`${label?esc(label)+': ':''}품목 <b>${got.length}</b>건을 읽었습니다. 어디에 넣을까요?`;
+  document.querySelectorAll('.pick').forEach(b=>{const on=b.dataset.to===rec;b.classList.toggle('rec',on);b.querySelector('b').dataset.rec=on?'추천':''});
+  $('#choose').hidden=false;
+  document.querySelector(`.pick[data-to=${rec}]`).focus();
   return true;
 }
-$('#btnSplitUndo').onclick=()=>{if(!splitUndo)return;for(const t of ['wed','fri']){if(splitUndo[t]==null)localStorage.removeItem(KEYS[t]);else localStorage.setItem(KEYS[t],splitUndo[t])}
-  splitUndo=null;$('#btnSplitUndo').hidden=true;$('#splitRes').hidden=true;setState(document.querySelector('.split'),'나누기 전으로 되돌렸습니다.');load();render()};
+function importRows(got,how){
+  const lim=wedLimit(),mk=wedMakers();
+  if(how==='split'&&lim===null){toast('더 많은 기능에서 기준 수요일을 골라 주세요.');return}
+  save();
+  const raw={wed:localStorage.getItem(KEYS.wed),fri:localStorage.getItem(KEYS.fri)};
+  const st={};for(const t of ['wed','fri']){let d={};try{d=JSON.parse(raw[t]||'null')||{}}catch(e){}d.rows=d.rows||[];d.seq=d.seq||1;st[t]=d}
+  const has=(t,n)=>st[t].rows.find(r=>keyOf(r)===keyOf(n));
+  const c={wed:0,fri:0};
+  got.forEach(n=>{
+    let t;
+    if(how==='nam')t=has(mode,n)?mode:has(mode==='wed'?'fri':'wed',n)?(mode==='wed'?'fri':'wed'):mode;   // 그 품목이 있는 탭에 넣는다
+    else if(how==='split'){
+      t=whyWed(n,lim,mk)?'wed':'fri';const o=t==='wed'?'fri':'wed',oi=st[o].rows.findIndex(r=>keyOf(r)===keyOf(n));
+      if(oi>=0){if(needsConfirm(st[o].rows[oi]))st[o].rows.splice(oi,1);else t=o}   // 다른 탭에 컨펌 안 된 채로 있으면 옮기고, 이미 컨펌했으면 그 탭에 둔다
+    }else t=how;
+    c[t]++;
+    const ex=has(t,n);
+    if(how==='nam'){
+      if(ex){FIELDS.forEach(f=>{if(n[f])ex[f]=n[f]});ex.owner='nam';ex.conf=true}
+      else st[t].rows.push({id:st[t].seq++,...n,auto:{},owner:'nam',conf:true});
+    }else{
+      if(ex){if(ex.conf===undefined)ex.conf=hasVal(ex);FIELDS.forEach(f=>{if(n[f]&&!(ex.conf&&['stock','confirm'].includes(f)))ex[f]=n[f]})}   // 이미 컨펌한 STOCK·CONFIRM은 지키고 나머지만 새 값으로
+      else st[t].rows.push({id:st[t].seq++,...n,auto:{},conf:false});
+    }
+  });
+  try{for(const t of ['wed','fri'])localStorage.setItem(KEYS[t],JSON.stringify(st[t]))}catch(e){toast('저장하지 못했습니다: '+(e.message||e));return}
+  undoRaw=raw;pending=null;$('#choose').hidden=true;STEP.querySelector('[data-paste]').value='';
+  const parts=['wed','fri'].filter(t=>c[t]).map(t=>`${TABN[t]} ${c[t]}건`).join(', ');
+  $('#doneMsg').textContent=`${how==='nam'?'남효주 컨펌으로 넣었습니다':'넣었습니다'}: ${parts}`;$('#doneRow').hidden=false;
+  const only=['wed','fri'].filter(t=>c[t]);
+  if(only.length===1&&only[0]!==mode)setMode(only[0]);else{load();render()}   // 한쪽에만 넣었으면 그 탭을 연다
+}
+document.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{if(pending)importRows(pending.got,b.dataset.to)});
+$('#chooseCancel').onclick=()=>{pending=null;$('#choose').hidden=true;setState(STEP,'')};
+$('#btnUndo').onclick=()=>{if(!undoRaw)return;for(const t of ['wed','fri']){if(undoRaw[t]==null)localStorage.removeItem(KEYS[t]);else localStorage.setItem(KEYS[t],undoRaw[t])}
+  undoRaw=null;$('#doneRow').hidden=true;setState(STEP,'넣기 전으로 되돌렸습니다.');load();render()};
 $('#splitWed').value=ymd(defaultWed());
 $('#splitMakers').value=(()=>{try{return localStorage.getItem('airConfirm.wedMakers')||MK0}catch(e){return MK0}})();
 $('#splitMakers').addEventListener('change',()=>{try{localStorage.setItem('airConfirm.wedMakers',$('#splitMakers').value)}catch(e){}});
@@ -492,36 +495,37 @@ let fileWb=null,fileName='';
 const cellStr=v=>{if(v==null)return '';if(v instanceof Date){if(isNaN(v))return '';const d=new Date(v.getTime()+3600000);return dmy(d.getDate(),d.getMonth(),d.getFullYear())}return String(v).trim()};
 const sheetLines=sn=>XLSX.utils.sheet_to_json(fileWb.Sheets[sn],{header:1,defval:null,raw:true}).map(r=>(r||[]).map(cellStr));
 const isListSheet=sn=>sheetLines(sn).slice(0,12).some(c=>{const low=c.map(x=>x.toLowerCase());return low.some(x=>/^item/.test(x))&&low.some(x=>/^maker|^part/.test(x))&&low.some(x=>/^fac/.test(x))&&low.some(x=>/purchase|remain/.test(x))});   // 선박 표(ETD 열)는 빼고 에어 표만
-function hideSheet(step){step.querySelector('[data-sheet]').hidden=step.querySelector('[data-sheet-go]').hidden=true}
-async function openFile(step,f){
-  try{fileWb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});fileName=f.name}catch(e){setState(step,'파일을 읽지 못했습니다: '+(e.message||e),'bad');return}
-  const cands=fileWb.SheetNames.filter(isListSheet);hideSheet(step);
-  if(!cands.length){setState(step,`${f.name}: FAC, Item cd, Maker, Purchase request 머리글이 있는 표를 찾지 못했습니다.`,'bad');return}
-  if(cands.length===1){addLines(step,sheetLines(cands[0]),`${f.name} [${cands[0]}]`);return}
-  const want=step.dataset.kind==='conf'?/./:step.dataset.kind==='split'?/air/i:(mode==='wed'?/반장/:/^air\s*$/i), pick=cands.find(sn=>want.test(sn))||cands[0];   // 화요일은 "반장님" 시트, 금요일은 AIR 시트를 먼저 고른다
-  const sel=step.querySelector('[data-sheet]');
+function hideSheet(){STEP.querySelector('[data-sheetrow]').hidden=true}
+async function openFile(f){
+  try{fileWb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});fileName=f.name}catch(e){setState(STEP,'파일을 읽지 못했습니다: '+(e.message||e),'bad');return}
+  const cands=fileWb.SheetNames.filter(isListSheet);hideSheet();$('#choose').hidden=true;
+  if(!cands.length){setState(STEP,`${f.name}: FAC, Item cd, Maker, Purchase request 머리글이 있는 표를 찾지 못했습니다.`,'bad');return}
+  if(cands.length===1){stage(sheetLines(cands[0]),`${f.name} [${cands[0]}]`);return}
+  const want=mode==='wed'?/반장/:/^air\s*$/i, pick=cands.find(sn=>want.test(sn))||cands[0];   // 화요일은 "반장님" 시트, 금요일은 AIR 시트를 먼저 고른다
+  const sel=STEP.querySelector('[data-sheet]');
   sel.innerHTML=cands.map(sn=>`<option ${sn===pick?'selected':''}>${esc(sn)}</option>`).join('');
-  sel.hidden=step.querySelector('[data-sheet-go]').hidden=false;
-  setState(step,`${f.name}: 리스트가 있는 시트가 ${cands.length}개입니다. 넣을 시트를 고르고 "이 시트 넣기"를 누르세요.`);
+  STEP.querySelector('[data-sheetrow]').hidden=false;
+  setState(STEP,`${f.name}: 리스트가 있는 시트가 ${cands.length}개입니다. 시트를 고르고 "이 시트 읽기"를 누르세요.`);
 }
-function hookPaste(el){
+function hookPaste(el,after){
   el.addEventListener('paste',e=>{
     const html=e.clipboardData.getData('text/html');
     if(html && /<table/i.test(html)){e.preventDefault();el.value=cellsFromPaste('',html).map(c=>c.join('\t')).join('\n')}
+    if(after)setTimeout(after,0);
   });
 }
-document.querySelectorAll('.step').forEach(step=>{
-  const fi=step.querySelector('[data-file]'),dz=step.querySelector('[data-drop]'),ta=step.querySelector('[data-paste]');
+{
+  const fi=STEP.querySelector('[data-file]'),dz=STEP.querySelector('[data-drop]'),ta=STEP.querySelector('[data-paste]');
   dz.tabIndex=0;dz.setAttribute('role','button');
   dz.onclick=()=>fi.click();dz.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fi.click()}};
-  fi.onchange=e=>{const f=e.target.files[0];if(f)openFile(step,f);e.target.value=''};
-  step.addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('Files')){e.preventDefault();dz.classList.add('over')}});
-  step.addEventListener('dragleave',e=>{if(!step.contains(e.relatedTarget))dz.classList.remove('over')});
-  step.addEventListener('drop',e=>{dz.classList.remove('over');const f=e.dataTransfer.files[0];if(f){e.preventDefault();openFile(step,f)}});
-  step.querySelector('[data-add]').onclick=()=>{if(addLines(step,cellsFromPaste(ta.value)))ta.value=''};
-  step.querySelector('[data-sheet-go]').onclick=()=>{const sn=step.querySelector('[data-sheet]').value;if(addLines(step,sheetLines(sn),`${fileName} [${sn}]`))hideSheet(step)};
-  hookPaste(ta);
-});
+  fi.onchange=e=>{const f=e.target.files[0];if(f)openFile(f);e.target.value=''};
+  STEP.addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('Files')){e.preventDefault();dz.classList.add('over')}});
+  STEP.addEventListener('dragleave',e=>{if(!STEP.contains(e.relatedTarget))dz.classList.remove('over')});
+  STEP.addEventListener('drop',e=>{dz.classList.remove('over');const f=e.dataTransfer.files[0];if(f){e.preventDefault();openFile(f)}});
+  const readTa=()=>{if(ta.value.trim())stage(cellsFromPaste(ta.value))};
+  hookPaste(ta,readTa);ta.addEventListener('change',readTa);   // 붙여넣으면 바로 읽는다
+  STEP.querySelector('[data-sheet-go]').onclick=()=>{const sn=STEP.querySelector('[data-sheet]').value;if(stage(sheetLines(sn),`${fileName} [${sn}]`))hideSheet()};
+}
 hookPaste($('#prev'));
 
 /* ---------- 표 ---------- */
@@ -532,7 +536,8 @@ function render(){
   const tb=$('#tb'),showOut=hasOut();tb.innerHTML='';
   $('#thOut').hidden=!showOut;
   let shown=0;
-  rows.forEach(r=>{
+  const ord=[...rows].sort((a,b)=>String(a.fac).localeCompare(b.fac)||String(a.maker).localeCompare(b.maker)||String(a.item).localeCompare(b.item));
+  ord.forEach(r=>{
     if(!inView(r))return;shown++;
     const tr=document.createElement('tr');tr.className=rowClass(r);
     const cell=f=>`<td><input type="text" data-k="${f}" value="${esc(r[f])}" class="${['req','out','stock'].includes(f)?'num':''}" style="${f==='part'?'min-width:230px':f==='fac'?'width:44px':f==='item'?'min-width:108px':f==='maker'?'min-width:104px':''}" aria-label="${f}"></td>`;
@@ -543,7 +548,7 @@ function render(){
     tr.dataset.id=r.id;tb.appendChild(tr);
   });
   $('#empty').hidden=!!shown;
-  $('#empty').textContent=!rows.length?'1에 전체 리스트를, 2에 남효주 컨펌을 넣으면 여기에 품목이 나옵니다.'
+  $('#empty').textContent=!rows.length?'위 1에 리스트를 넣으면 여기에 품목이 나옵니다.'
     :view==='todo'?'남은 품목이 없습니다. 아래 메일 본문을 복사해서 보내면 됩니다.':'이 보기에 해당하는 품목이 없습니다.';
   stats();renderOut();save();
 }
@@ -558,7 +563,9 @@ function stats(){
   const pc=x=>all?(x/all*100)+'%':'0';
   const [bn,bk,bt]=$('#bar').children;bn.style.width=pc(n);bk.style.width=pc(k);bt.style.width=pc(left);
   $('#lgN').textContent=n;$('#lgK').textContent=k;$('#lgT').textContent=left;$('#lgAll').textContent=all;
-  $('#vTodo').textContent=left;$('#vKim').textContent=rows.filter(r=>!isNam(r)).length;$('#vNam').textContent=rows.filter(isNam).length;$('#vAll').textContent=all;
+  $('#vTodo').textContent=left;$('#vAll').textContent=all;
+  for(const t of ['wed','fri']){let l;if(t===mode)l=left;else{try{l=((JSON.parse(localStorage.getItem(KEYS[t])||'null')||{}).rows||[]).filter(needsConfirm).length}catch(e){l=0}}
+    document.querySelector(`[data-left=${t}]`).textContent=l?`남은 ${l}건`:'남은 품목 없음'}
   document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===view));
   $('#selN').textContent=rows.filter(r=>r.sel).length;
 }
