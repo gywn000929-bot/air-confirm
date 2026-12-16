@@ -103,7 +103,7 @@
   .pick.pnam.rec{box-shadow:inset 0 0 0 1px var(--nam)}
   .pick.pnam.rec b::after{color:var(--nam)}
   button.plain{border:0;background:none;color:var(--mute);margin-top:8px;padding:4px 2px;text-decoration:underline}
-  .done{margin-top:10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-weight:600;color:var(--ok)}
+  .doneRow{margin-top:10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-weight:600;color:var(--ok)}
   .confhead{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:10px}
   .confhead h2{margin:0;font-size:18px;display:flex;align-items:center;gap:10px}
   .how{margin:12px 0 0;font-size:14px;color:var(--mute)}
@@ -204,7 +204,7 @@
 <!-- 1 리스트 넣기: 칸 하나에 무엇이든 넣고, 어디에 넣을지 고른다 -->
 <section class="panel flow">
   <h2><span class="no">1</span>리스트 넣기</h2>
-  <p class="sub">반장님 리스트, REMAIN 리스트, 업데이트된 리스트, 남효주 컨펌 표 무엇이든 여기에 넣으세요.</p>
+  <p class="sub">반장님 리스트, REMAIN 리스트, 업데이트된 리스트, 남효주 컨펌 표 무엇이든 여기에 넣으세요. <b>STOCK(출고) 파일</b>을 넣으면 STOCK 칸에 수량이 바로 들어갑니다.</p>
   <div class="step" data-kind="in">
     <div class="drop" data-drop>엑셀 파일을 끌어다 놓거나 <b>눌러서 고르기</b></div>
     <input type="file" accept=".xlsx,.xls" hidden data-file>
@@ -221,7 +221,7 @@
       </div>
       <button class="btn plain" id="chooseCancel">넣지 않기</button>
     </div>
-    <div class="done" id="doneRow" hidden><span id="doneMsg"></span><button class="btn" id="btnUndo">되돌리기</button></div>
+    <div class="doneRow" id="doneRow" hidden><span id="doneMsg"></span><button class="btn" id="btnUndo">되돌리기</button></div>
   </div>
 </section>
 
@@ -516,13 +516,52 @@ $('#namMakers').addEventListener('change',()=>{NAMK=$('#namMakers').value.split(
 $('#splitMakers').value=(()=>{try{return localStorage.getItem('airConfirm.wedMakers')||MK0}catch(e){return MK0}})();
 $('#splitMakers').addEventListener('change',()=>{try{localStorage.setItem('airConfirm.wedMakers',$('#splitMakers').value)}catch(e){}});
 
+/* ---------- STOCK(출고) 파일: 거래처 품목코드 = Item cd, 출고수량을 STOCK 칸에 넣는다 ---------- */
+function stockFrom(lines){
+  let h=-1,ci=-1,cq=-1,co=-1;
+  for(let i=0;i<Math.min(lines.length,15)&&h<0;i++){const c=lines[i].map(x=>String(x||'').replace(/\s+/g,''));
+    ci=c.findIndex(x=>/^거래처품목코드$/.test(x));cq=c.findIndex(x=>/^(출고수량|재고수량|STOCK)$/i.test(x));co=c.findIndex(x=>/^고객주문번호$/.test(x));
+    if(ci>=0&&cq>=0)h=i}
+  if(h<0)return null;
+  const m=new Map();
+  for(const c of lines.slice(h+1)){const it=String(c[ci]||'').trim().toUpperCase(),q=num(c[cq]);if(!it||q===null)continue;
+    const fm=String(co>=0?c[co]||'':'').trim().toUpperCase().match(/^F\d/),fac=fm?fm[0]:'';
+    for(const k of fac?[fac+'|'+it,'|'+it]:['|'+it])m.set(k,(m.get(k)||0)+q)}
+  return m;
+}
+function applyStock(m,label){
+  save();
+  const raw={wed:localStorage.getItem(KEYS.wed),fri:localStorage.getItem(KEYS.fri)};
+  const st={};for(const t of ['wed','fri']){let d={};try{d=JSON.parse(raw[t]||'null')||{}}catch(e){}d.rows=d.rows||[];d.seq=d.seq||1;st[t]=d}
+  const hit=new Set(),c={wed:0,fri:0};
+  for(const t of ['wed','fri'])st[t].rows.forEach(r=>{const it=String(r.item||'').trim().toUpperCase();if(!it)return;
+    const k=String(r.fac||'').toUpperCase()+'|'+it,q=m.has(k)?m.get(k):m.get('|'+it);if(q===undefined)return;
+    r.stock=fmtNum(q);r.conf=hasVal(r);c[t]++;hit.add(it)});
+  const items=new Set([...m.keys()].filter(k=>k[0]==='|').map(k=>k.slice(1))),miss=[...items].filter(i=>!hit.has(i)).length;
+  $('#choose').hidden=true;hideSheet();pending=null;
+  if(!c.wed&&!c.fri){setState(STEP,`${label?label+': ':''}STOCK 파일의 품목 ${items.size}건 중 리스트에 있는 품목이 없습니다. 리스트를 먼저 넣어 주세요.`,'bad');return}
+  try{for(const t of ['wed','fri'])localStorage.setItem(KEYS[t],JSON.stringify(st[t]))}catch(e){toast('저장하지 못했습니다: '+(e.message||e));return}
+  undoRaw=raw;STEP.querySelector('[data-paste]').value='';setState(STEP,'');
+  const parts=['wed','fri'].filter(t=>c[t]).map(t=>`${TABN[t]} ${c[t]}건`).join(', ');
+  $('#doneMsg').textContent=`STOCK 칸에 수량을 넣었습니다: ${parts}`+(miss?` (리스트에 없는 품목 ${miss}건은 건너뜀)`:'');$('#doneRow').hidden=false;
+  const only=['wed','fri'].filter(t=>c[t]);
+  if(only.length===1&&only[0]!==mode)setMode(only[0]);else{load();render()}
+}
+/* 일부 ERP에서 받은 .xls는 EXTERNSHEET 개수가 잘못 적혀 있어 못 읽는다 → 개수를 고쳐서 다시 읽는다 */
+function readBook(buf){
+  try{return XLSX.read(buf,{type:'array',cellDates:true})}catch(e0){
+    try{const cf=XLSX.CFB.read(new Uint8Array(buf),{type:'array'}),en=XLSX.CFB.find(cf,'Workbook')||XLSX.CFB.find(cf,'Book');if(!en)throw e0;
+      const d=en.content;let o=0;while(o+4<=d.length){const t=d[o]|d[o+1]<<8,l=d[o+2]|d[o+3]<<8;if(t===0x17&&l>=2){const n=Math.floor((l-2)/6);d[o+4]=n&255;d[o+5]=n>>8}o+=4+l}
+      return XLSX.read(XLSX.CFB.write(cf,{type:'array'}),{type:'array',cellDates:true})}catch(e1){throw e0}}
+}
 let fileWb=null,fileName='';
 const cellStr=v=>{if(v==null)return '';if(v instanceof Date){if(isNaN(v))return '';const d=new Date(v.getTime()+3600000);return dmy(d.getDate(),d.getMonth(),d.getFullYear())}return String(v).trim()};
 const sheetLines=sn=>XLSX.utils.sheet_to_json(fileWb.Sheets[sn],{header:1,defval:null,raw:true}).map(r=>(r||[]).map(cellStr));
 const isListSheet=sn=>sheetLines(sn).slice(0,12).some(c=>{const low=c.map(x=>x.toLowerCase());return low.some(x=>/^item/.test(x))&&low.some(x=>/^maker|^part/.test(x))&&low.some(x=>/^fac/.test(x))&&low.some(x=>/purchase|remain/.test(x))});   // 선박 표(ETD 열)는 빼고 에어 표만
 function hideSheet(){STEP.querySelector('[data-sheetrow]').hidden=true}
 async function openFile(f){
-  try{fileWb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});fileName=f.name}catch(e){setState(STEP,'파일을 읽지 못했습니다: '+(e.message||e),'bad');return}
+  try{fileWb=readBook(await f.arrayBuffer());fileName=f.name}catch(e){setState(STEP,'파일을 읽지 못했습니다: '+(e.message||e),'bad');return}
+  for(const sn of fileWb.SheetNames){const sm=stockFrom(sheetLines(sn));if(sm&&sm.size){applyStock(sm,f.name);return}}   // STOCK(출고) 파일이면 STOCK 칸에 바로 넣는다
   const cands=fileWb.SheetNames.filter(isListSheet);hideSheet();$('#choose').hidden=true;
   if(!cands.length){setState(STEP,`${f.name}: FAC, Item cd, Maker, Purchase request 머리글이 있는 표를 찾지 못했습니다.`,'bad');return}
   if(cands.length===1){stage(sheetLines(cands[0]),`${f.name} [${cands[0]}]`);return}
@@ -547,7 +586,7 @@ function hookPaste(el,after){
   STEP.addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('Files')){e.preventDefault();dz.classList.add('over')}});
   STEP.addEventListener('dragleave',e=>{if(!STEP.contains(e.relatedTarget))dz.classList.remove('over')});
   STEP.addEventListener('drop',e=>{dz.classList.remove('over');const f=e.dataTransfer.files[0];if(f){e.preventDefault();openFile(f)}});
-  const readTa=()=>{if(ta.value.trim())stage(cellsFromPaste(ta.value))};
+  const readTa=()=>{if(!ta.value.trim())return;const ls=cellsFromPaste(ta.value),sm=stockFrom(ls);if(sm&&sm.size)applyStock(sm,'');else stage(ls)};
   hookPaste(ta,readTa);ta.addEventListener('change',readTa);   // 붙여넣으면 바로 읽는다
   STEP.querySelector('[data-sheet-go]').onclick=()=>{const sn=STEP.querySelector('[data-sheet]').value;if(stage(sheetLines(sn),`${fileName} [${sn}]`))hideSheet()};
 }
