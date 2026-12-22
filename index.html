@@ -91,6 +91,8 @@
   .sec{margin:6px 0 10px;font-size:18px;display:flex;align-items:center;gap:10px}
   .choose{margin-top:10px;padding:14px;border:2px solid var(--air);border-radius:10px;background:var(--air-soft)}
   .choose .q{margin:0 0 10px;font-size:15px}
+  .oldRow{display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-weight:600;cursor:pointer}
+  .oldRow[hidden]{display:none}
   .picks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
   @media(max-width:960px){.picks{grid-template-columns:1fr 1fr}}
   .pick{border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:12px 14px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:3px}
@@ -219,6 +221,7 @@
         <button class="pick" data-to="fri"><b>모두 금요일 에어로</b><small>수요일 REMAIN 리스트일 때</small></button>
         <button class="pick pnam" data-to="nam"><b>남효주 컨펌으로</b><small>남효주가 보낸 컨펌 표일 때</small></button>
       </div>
+      <label class="oldRow" id="oldRow" hidden><input type="checkbox" id="oldClear"><span id="oldMsg"></span></label>
       <button class="btn plain" id="chooseCancel">넣지 않기</button>
     </div>
     <div class="doneRow" id="doneRow" hidden><span id="doneMsg"></span><button class="btn" id="btnUndo">되돌리기</button></div>
@@ -365,14 +368,15 @@ let mode=(()=>{try{const m=localStorage.getItem('airConfirm.mode');if(m==='wed'|
 let view='todo';
 let rows=[];   // {id,fac,item,...,owner:'nam'|undefined,conf,auto:{add,chg},sel}
 let seq=1;
+let wk='';     // 이 탭 리스트가 어느 주 것인지 (그 주 월요일, 2026-12-21)
 const $=s=>document.querySelector(s);
 
 /* ---------- 저장 ---------- */
 const G0={a:$('#greetA').value,b:$('#greetB').value};
 const OLD_GREET=/^Dear all,\s*\n\s*\nPlease check below air shipment confirm list \(F(1, F2|5)\)\.\s*$/;   // 예전 기본 인사말은 새 기본으로 바꿈
-function save(){try{localStorage.setItem(KEYS[mode],JSON.stringify({rows,seq,ga:$('#greetA').value,gb:$('#greetB').value,view}))}catch(e){}}
-function load(){rows=[];seq=1;view='todo';$('#greetA').value=G0.a;$('#greetB').value=G0.b;
-  try{const d=JSON.parse(localStorage.getItem(KEYS[mode])||'null');if(d){rows=d.rows||[];seq=d.seq||1;if(d.view)view=['todo','wait','all'].includes(d.view)?d.view:'all';
+function save(){try{localStorage.setItem(KEYS[mode],JSON.stringify({rows,seq,wk,ga:$('#greetA').value,gb:$('#greetB').value,view}))}catch(e){}}
+function load(){rows=[];seq=1;wk='';view='todo';$('#greetA').value=G0.a;$('#greetB').value=G0.b;
+  try{const d=JSON.parse(localStorage.getItem(KEYS[mode])||'null');if(d){rows=d.rows||[];seq=d.seq||1;wk=d.wk||'';if(d.view)view=['todo','wait','all'].includes(d.view)?d.view:'all';
     if(d.ga&&!OLD_GREET.test(d.ga))$('#greetA').value=d.ga;if(d.gb&&!OLD_GREET.test(d.gb))$('#greetB').value=d.gb}}catch(e){}}
 function setMode(m){mode=m;try{localStorage.setItem('airConfirm.mode',m)}catch(e){}
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
@@ -458,6 +462,17 @@ function wedLimit(){const m=$('#splitWed').value.match(/^(\d{4})-(\d{2})-(\d{2})
 function whyWed(n,lim,mk){if(n.needEtd==='URGENT')return 'urgent';if(isDate(n.needEtd)&&dateVal(n.needEtd)<=lim)return 'date';if(isWedMaker(n.maker,mk))return 'maker';return ''}
 const TABN={wed:'화요일 에어',fri:'금요일 에어'};
 let pending=null,undoRaw=null;
+/* 지난주 리스트 찾기: 탭마다 리스트를 넣은 주(월요일)를 적어 두고, 주가 바뀌면 새로 넣을 때 지난주 품목을 비운다 */
+const monday=d=>{d=new Date(d);d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return ymd(d)};
+const thisWk=()=>{const d=new Date();d.setDate(d.getDate()+2);return monday(d)};   // 토·일은 다음 주로 본다
+const wkFor=how=>{if(how==='wed')return monday(defaultWed());if(how==='split'){const l=wedLimit();if(l!==null){const u=new Date(l);return monday(new Date(u.getUTCFullYear(),u.getUTCMonth(),u.getUTCDate()))}}return thisWk()};   // 목·금에 다음 주 화요일 것을 미리 넣으면 다음 주 것
+function isOldTab(d){
+  if(!d.rows.length)return false;
+  if(d.wk)return d.wk<thisWk();
+  const [y,m,dd]=thisWk().split('-').map(Number),mon=Date.UTC(y,m-1,dd);   // 주 표시가 없는 예전 데이터: NEED ETD가 이번 주 월요일보다 앞인 품목이 있으면 지난주 것
+  return d.rows.some(r=>isDate(r.needEtd)&&dateVal(r.needEtd)<mon);
+}
+function readTab(t){let d={};try{d=JSON.parse(localStorage.getItem(KEYS[t])||'null')||{}}catch(e){}d.rows=d.rows||[];d.seq=d.seq||1;return d}
 /* 읽은 표를 보여 주고 어디에 넣을지 묻는다. CONFIRM 값이 있으면 남효주 컨펌, 아니면 자동 나누기를 먼저 권한다 */
 function stage(lines,label){
   const got=parse(lines);
@@ -468,6 +483,10 @@ function stage(lines,label){
   const rec=isConf?'nam':'split';
   $('#chooseQ').innerHTML=`${label?esc(label)+': ':''}품목 <b>${got.length}</b>건을 읽었습니다. 어디에 넣을까요?`;
   document.querySelectorAll('.pick').forEach(b=>{const on=b.dataset.to===rec;b.classList.toggle('rec',on);b.querySelector('b').dataset.rec=on?'추천':''});
+  save();
+  const old=['wed','fri'].map(t=>[t,readTab(t)]).filter(([,d])=>isOldTab(d));
+  $('#oldRow').hidden=!old.length;$('#oldClear').checked=!!old.length;
+  $('#oldMsg').textContent=old.length?`지난주 품목과 컨펌은 비우고 넣기 (${old.map(([t,d])=>`${TABN[t]} ${d.rows.length}건`).join(', ')})`:'';
   $('#choose').hidden=false;
   document.querySelector(`.pick[data-to=${rec}]`).focus();
   return true;
@@ -478,6 +497,8 @@ function importRows(got,how){
   save();
   const raw={wed:localStorage.getItem(KEYS.wed),fri:localStorage.getItem(KEYS.fri)};
   const st={};for(const t of ['wed','fri']){let d={};try{d=JSON.parse(raw[t]||'null')||{}}catch(e){}d.rows=d.rows||[];d.seq=d.seq||1;st[t]=d}
+  const cleared={};
+  if(!$('#oldRow').hidden&&$('#oldClear').checked)for(const t of how==='wed'||how==='fri'?[how]:['wed','fri'])if(isOldTab(st[t])){cleared[t]=st[t].rows.length;st[t].rows=[];st[t].wk=''}
   const has=(t,n)=>st[t].rows.find(r=>keyOf(r)===keyOf(n));
   const c={wed:0,fri:0};
   got.forEach(n=>{
@@ -490,17 +511,19 @@ function importRows(got,how){
     c[t]++;
     const ex=has(t,n);
     if(how==='nam'){
-      if(ex){FIELDS.forEach(f=>{if(n[f])ex[f]=n[f]});ex.owner='nam';ex.conf=true}
+      if(ex){FIELDS.forEach(f=>{if(n[f])ex[f]=n[f]});if(hasVal(n)){ex.stock=n.stock;ex.confirm=n.confirm}   // 컨펌 표에서 빈칸이면 빈칸으로 (예전 날짜·재고가 남지 않게)
+        ex.owner='nam';ex.conf=true}
       else st[t].rows.push({id:st[t].seq++,...n,auto:{},owner:'nam',conf:true});
     }else{
       if(ex){if(ex.conf===undefined)ex.conf=hasVal(ex);FIELDS.forEach(f=>{if(n[f]&&!(ex.conf&&['stock','confirm'].includes(f)))ex[f]=n[f]})}   // 이미 컨펌한 STOCK·CONFIRM은 지키고 나머지만 새 값으로
       else st[t].rows.push({id:st[t].seq++,...n,auto:{},conf:false});
     }
   });
+  const w=wkFor(how);for(const t of ['wed','fri'])if(c[t]&&!(st[t].wk>w))st[t].wk=w;
   try{for(const t of ['wed','fri'])localStorage.setItem(KEYS[t],JSON.stringify(st[t]))}catch(e){toast('저장하지 못했습니다: '+(e.message||e));return}
   undoRaw=raw;pending=null;$('#choose').hidden=true;STEP.querySelector('[data-paste]').value='';
   const parts=['wed','fri'].filter(t=>c[t]).map(t=>`${TABN[t]} ${c[t]}건`).join(', ');
-  $('#doneMsg').textContent=`${how==='nam'?'남효주 컨펌으로 넣었습니다':'넣었습니다'}: ${parts}`;$('#doneRow').hidden=false;
+  $('#doneMsg').textContent=`${how==='nam'?'남효주 컨펌으로 넣었습니다':'넣었습니다'}: ${parts}`+(Object.keys(cleared).length?` (지난주 품목 비움: ${Object.keys(cleared).map(t=>`${TABN[t]} ${cleared[t]}건`).join(', ')})`:'');$('#doneRow').hidden=false;
   const only=['wed','fri'].filter(t=>c[t]);
   if(only.length===1&&only[0]!==mode)setMode(only[0]);else{load();render()}   // 한쪽에만 넣었으면 그 탭을 연다
 }
