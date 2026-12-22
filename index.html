@@ -806,10 +806,19 @@ function xlsxSheet(list){
   const W={fac:5,item:14,maker:14,part:46,req:16,out:11,stock:10,confirm:16,shortDel:11,needEtd:11,remark:16};
   const ws=XLSX.utils.aoa_to_sheet(data);ws['!cols']=H.map(([f])=>({wch:W[f]}));return ws;
 }
+/* 빈칸을 테두리만 있는 진짜 빈칸으로 바꿔 저장한다. 라이브러리는 빈칸을 빈 글자(t="str")로 써서 엑셀 덧셈·뺄셈이 #VALUE!가 된다 */
+function saveBook(wb,name){
+  const zip=XLSX.CFB.read(new Uint8Array(XLSX.write(wb,{type:'array',bookType:'xlsx'})),{type:'array'});
+  zip.FullPaths.forEach((p,i)=>{if(!/worksheets\/sheet\d+\.xml$/.test(p))return;const f=zip.FileIndex[i];
+    const x=new TextDecoder().decode(new Uint8Array(f.content)).replace(/<c ([^>]*?) t="str"><v><\/v><\/c>/g,'<c $1/>');
+    f.content=new TextEncoder().encode(x);f.size=f.content.length});
+  const url=URL.createObjectURL(new Blob([new Uint8Array(XLSX.CFB.write(zip,{type:'array',fileType:'zip',compression:true}))],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
 function download(a,b,prefix){
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,xlsxSheet(a),'F1,2');XLSX.utils.book_append_sheet(wb,xlsxSheet(b),'F5');
   const d=new Date(),ymd=`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
-  XLSX.writeFile(wb,`${prefix}(${mode==='wed'?'화':'금'})_${ymd}.xlsx`);
+  saveBook(wb,`${prefix}(${mode==='wed'?'화':'금'})_${ymd}.xlsx`);
   toast(`엑셀을 받았습니다 (F1,2: ${a.length}건, F5: ${b.length}건)`);
 }
 $('#btnXlsx').onclick=()=>{if(!rows.length){toast('리스트가 비어 있습니다.');return}download(groupA(),groupB(),'에어컨펌')};
